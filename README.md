@@ -4,7 +4,17 @@ Protótipo: https://claude.ai/artifact/37AqaAM6vB8cmMtC5i113L
 
 ## Instalar em outro desktop
 
-Nesta máquina, gere o pacote:
+Pelo GitHub (repositório privado: entre antes com `gh auth login`):
+
+```bash
+gh repo clone lukasborges/chromeos-kde-theme
+```
+
+```bash
+cd chromeos-kde-theme && ./apply.sh light
+```
+
+Ou sem git, gerando o pacote nesta máquina:
 
 ```bash
 ./pack.sh
