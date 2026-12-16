@@ -1,0 +1,7 @@
+backup/
+dist/
+__pycache__/
+theme/*
+!theme/wallpapers/
+theme/wallpapers/*.svg
+gnome-app-preview.png

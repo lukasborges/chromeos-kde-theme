@@ -1,0 +1,20 @@
+/* Botões da barra de título dos apps GTK iguais aos do Aurorae: só o símbolo, círculo só no hover */
+windowcontrols > button,
+headerbar button.titlebutton,
+.titlebar button.titlebutton {
+  background: none;
+  box-shadow: none;
+  border: none;
+}
+windowcontrols > button > image,
+headerbar button.titlebutton > image,
+.titlebar button.titlebutton > image {
+  background: none;
+  box-shadow: none;
+}
+windowcontrols > button:hover > image { background-color: alpha(currentColor, 0.08); }
+windowcontrols > button:active > image { background-color: alpha(currentColor, 0.14); }
+headerbar button.titlebutton:hover,
+.titlebar button.titlebutton:hover { background-color: alpha(@theme_fg_color, 0.08); border-radius: 100%; }
+headerbar button.titlebutton:active,
+.titlebar button.titlebutton:active { background-color: alpha(@theme_fg_color, 0.14); border-radius: 100%; }
