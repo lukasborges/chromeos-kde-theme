@@ -4,10 +4,10 @@ Protótipo: https://claude.ai/artifact/37AqaAM6vB8cmMtC5i113L
 
 ## Instalar em outro desktop
 
-Pelo GitHub (repositório privado: entre antes com `gh auth login`):
+Pelo GitHub:
 
 ```bash
-gh repo clone lukasborges/chromeos-kde-theme
+git clone https://github.com/lukasborges/chromeos-kde-theme.git
 ```
 
 ```bash
