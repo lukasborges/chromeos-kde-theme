@@ -130,7 +130,7 @@ def kate_theme(variant, p):
 
 WALLPAPER = {
     "Light": dict(base="#cfe0f7", a="#a9c7f2", b="#b7e2d2", c="#f6d7a7", d="#f3b8a8", wave="#ffffff", wave_op=0.35),
-    "Dark": dict(base="#1b2433", a="#2b4a7e", b="#24515a", c="#3b3f6b", d="#5a4a2f", wave="#0f141e", wave_op=0.45),
+    "Dark": dict(base="#202124", a="#303134", b="#2a2b2e", c="#3c4043", d="#8ab4f8", wave="#000000", wave_op=0.25),
 }
 
 

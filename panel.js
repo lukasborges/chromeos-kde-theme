@@ -80,5 +80,18 @@ colorizer.writeConfig("hideWidget", true);
 colorizer.writeConfig("enableDBusService", false);
 colorizer.writeConfig("globalSettings", JSON.stringify(COLORIZER_SETTINGS.globalSettings));
 colorizer.writeConfig("presetAutoloading", JSON.stringify(COLORIZER_SETTINGS.presetAutoloading));
+// versões antigas davam ao lançador e ao relógio uma pílula própria (6% da cor do texto), que no escuro
+// fica mais clara que as outras; tira essas sobras e mantém o que o usuário tiver criado
+const OLD_OVERRIDES = ["Lançador", "Relógio"];
+try {
+  const ov = JSON.parse(colorizer.readConfig("configurationOverrides", "") || "{}");
+  if (ov.overrides && OLD_OVERRIDES.some(n => n in ov.overrides)) {
+    OLD_OVERRIDES.forEach(n => delete ov.overrides[n]);
+    ov.associations = (ov.associations || []).map(a => Object.assign({}, a, {
+      presets: (a.presets || []).filter(p => OLD_OVERRIDES.indexOf(p) < 0)
+    })).filter(a => a.presets.length);
+    colorizer.writeConfig("configurationOverrides", JSON.stringify(ov));
+  }
+} catch (e) {}
 
 print("painel=" + bar.id + (relayout ? " reiniciar" : ""));

@@ -169,7 +169,7 @@ COLORIZER_PKG="$HERE/vendor/plasmoid-panel-colorizer-v8.3.0.plasmoid"
 if [ ! -d "$DATA/plasma/plasmoids/luisbocanegra.panel.colorizer" ] && [ -f "$COLORIZER_PKG" ]; then
   kpackagetool6 -t Plasma/Applet -i "$COLORIZER_PKG"
 fi
-python3 -c "import sys; sys.path.insert(0, '$HERE'); import colorizer, pathlib; sys.exit(0 if colorizer.write(pathlib.Path('$THEME/colorizer.json')) else 1)" \
+python3 -c "import sys; sys.path.insert(0, '$HERE'); import colorizer, pathlib; sys.exit(0 if colorizer.write(pathlib.Path('$THEME/colorizer.json'), '$VARIANT' == 'dark') else 1)" \
   || { echo "Panel Colorizer não instalado: rode com vendor/plasmoid-panel-colorizer-*.plasmoid" >&2; exit 1; }
 # Ícones de status dos apps abertos agora, para a bandeja escondê-los
 STATUS_ITEMS="$(for item in $("$QDBUS" org.kde.StatusNotifierWatcher /StatusNotifierWatcher org.kde.StatusNotifierWatcher.RegisteredStatusNotifierItems 2>/dev/null); do
