@@ -159,10 +159,17 @@ if [ ! -d "$DATA/plasma/plasmoids/luisbocanegra.panel.colorizer" ] && [ -f "$COL
 fi
 python3 -c "import sys; sys.path.insert(0, '$HERE'); import colorizer, pathlib; sys.exit(0 if colorizer.write(pathlib.Path('$THEME/colorizer.json')) else 1)" \
   || { echo "Panel Colorizer não instalado: rode com vendor/plasmoid-panel-colorizer-*.plasmoid" >&2; exit 1; }
-SCRIPT="$(python3 - "$HERE/panel.js" "$THEME/colorizer.json" <<'PY'
-import sys
+# Ícones de status dos apps abertos agora, para a bandeja escondê-los
+STATUS_ITEMS="$(for item in $("$QDBUS" org.kde.StatusNotifierWatcher /StatusNotifierWatcher org.kde.StatusNotifierWatcher.RegisteredStatusNotifierItems 2>/dev/null); do
+  dbus-send --session --print-reply=literal --dest="${item%%/*}" "/${item#*/}" org.freedesktop.DBus.Properties.Get \
+    string:org.kde.StatusNotifierItem string:Id 2>/dev/null | sed 's/^ *variant *//'
+  echo  # o dbus-send não termina a linha
+done)"
+SCRIPT="$(STATUS_ITEMS="$STATUS_ITEMS" python3 - "$HERE/panel.js" "$THEME/colorizer.json" <<'PY'
+import json, os, sys
 js, cfg = sys.argv[1:3]
-print(open(js).read().replace("@COLORIZER_SETTINGS@", open(cfg).read()))
+items = [i.strip() for i in os.environ["STATUS_ITEMS"].splitlines() if i.strip()]
+print(open(js).read().replace("@COLORIZER_SETTINGS@", open(cfg).read()).replace("@STATUS_ITEMS@", json.dumps(items)))
 PY
 )"
 OUT="$("$QDBUS" org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript "$SCRIPT")"

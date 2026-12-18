@@ -1,38 +1,58 @@
-// Pílulas no painel via Panel Colorizer, sem mexer no layout: cada widget ganha o próprio fundo arredondado.
-// Vale para qualquer painel inferior (o padrão do Plasma ou o que o usuário montou).
+// Painel inferior: clima à esquerda, menu e apps no centro, bandeja e relógio à direita, cada widget numa
+// pílula (Panel Colorizer). Vale para o painel padrão do Plasma ou para o que o usuário montou.
 // Executado por apply.sh via org.kde.PlasmaShell.evaluateScript. Idempotente.
+const HEIGHT = 52;
 const COLORIZER = "luisbocanegra.panel.colorizer";
 const COLORIZER_SETTINGS = @COLORIZER_SETTINGS@;
-
-const bottom = panels().filter(p => p.location === "bottom");
-const bar = bottom.find(p => p.widgets().some(w => w.type.indexOf("taskmanager") >= 0 || w.type.indexOf("icontasks") >= 0))
-  || bottom[0];
-if (!bar) throw new Error("nenhum painel inferior");
-
-// Apps no centro: gerenciador de tarefas do tamanho dos ícones, com um espaçador flexível de cada lado
-const SPACER = "org.kde.plasma.panelspacer";
-const ordered = () => bar.widgets().sort((a, b) => a.index - b.index);
-let relayout = false;
-
-// Sem o seletor de áreas de trabalho virtuais nem o separador que o painel padrão põe antes da bandeja
+const STATUS_ITEMS = @STATUS_ITEMS@;  // ícones de status dos apps abertos agora (lidos do D-Bus por apply.sh)
+const TRAY_SHOWN = ["org.kde.plasma.volume", "org.kde.plasma.networkmanagement", "org.kde.plasma.battery",
+                    "org.kde.plasma.notifications"];
 const REMOVE = ["org.kde.plasma.pager", "org.kde.plasma.marginsseparator"];
-for (const w of bar.widgets()) {
-  if (REMOVE.indexOf(w.type) >= 0) { w.remove(); relayout = true; }
-}
+const SPACER = "org.kde.plasma.panelspacer";
+const WEATHER = "org.kde.plasma.weather";
 
-const tasks = ordered().find(w => w.type.indexOf("taskmanager") >= 0 || w.type.indexOf("icontasks") >= 0);
+const isTasks = w => w.type.indexOf("taskmanager") >= 0 || w.type.indexOf("icontasks") >= 0;
+const bottom = panels().filter(p => p.location === "bottom");
+const bar = bottom.find(p => p.widgets().some(isTasks)) || bottom[0];
+if (!bar) throw new Error("nenhum painel inferior");
+bar.height = HEIGHT;
+
+let removed = false;
+for (const w of bar.widgets()) if (REMOVE.indexOf(w.type) >= 0) { w.remove(); removed = true; }
+
+const ordered = () => bar.widgets().sort((a, b) => a.index - b.index);
+const one = type => bar.widgets().find(w => w.type === type) || bar.addWidget(type);
+const weather = one(WEATHER);
+const kickoff = bar.widgets().find(w => w.type.indexOf("kickoff") >= 0 || w.type.indexOf("kicker") >= 0);
+const tasks = bar.widgets().find(isTasks);
+const spacers = bar.widgets().filter(w => w.type === SPACER);
+while (spacers.length < 2) spacers.push(bar.addWidget(SPACER));
+
+// Ordem: clima | espaço | menu, apps | espaço | o resto na ordem em que já estava
+const head = [weather, spacers[0], kickoff, tasks, spacers[1]].filter(Boolean);
+const headIds = head.map(w => w.id);
+const want = head.concat(ordered().filter(w => headIds.indexOf(w.id) < 0 && w.type !== SPACER))
+  .concat(spacers.slice(2));
+const before = ordered().map(w => w.id).join(",");
+want.forEach((w, i) => { w.index = i; });
+const relayout = removed || before !== want.map(w => w.id).join(",");
+
+weather.currentConfigGroup = ["Appearance"];
+weather.writeConfig("showTemperatureInCompactMode", false);  // só o ícone; a temperatura fica no tooltip
 if (tasks) {
   tasks.currentConfigGroup = ["General"];
-  tasks.writeConfig("fill", false);
-  const neighbour = step => { const o = ordered(); return o[o.findIndex(w => w.id === tasks.id) + step]; };
-  if (!neighbour(-1) || neighbour(-1).type !== SPACER) {
-    bar.addWidget(SPACER).index = tasks.index;
-    relayout = true;
-  }
-  if (!neighbour(1) || neighbour(1).type !== SPACER) {
-    bar.addWidget(SPACER).index = tasks.index + 1;
-    relayout = true;
-  }
+  tasks.writeConfig("fill", false);  // do tamanho dos ícones, para os espaçadores centralizarem
+}
+
+// Bandeja: só o essencial à vista; o resto, inclusive os ícones dos apps, fica na seta
+for (const tray of bar.widgets().filter(w => w.type === "org.kde.plasma.systemtray")) {
+  tray.currentConfigGroup = ["General"];
+  const list = key => tray.readConfig(key, "").toString().split(",").filter(Boolean);
+  const all = list("knownItems").concat(list("extraItems"), list("hiddenItems"), list("shownItems"), STATUS_ITEMS);
+  const hidden = all.filter((id, i) => all.indexOf(id) === i && TRAY_SHOWN.indexOf(id) < 0);
+  tray.writeConfig("shownItems", TRAY_SHOWN.join(","));
+  tray.writeConfig("hiddenItems", hidden.join(","));
+  tray.writeConfig("showAllItems", false);
 }
 
 // Relógio só com a hora, na fonte do sistema em tamanho fixo (a automática estica até a altura do painel)
@@ -44,7 +64,7 @@ for (const clock of bar.widgets().filter(w => w.type === "org.kde.plasma.digital
   clock.writeConfig("fontWeight", 500);
 }
 
-const colorizer = bar.widgets().find(w => w.type === COLORIZER) || bar.addWidget(COLORIZER);
+const colorizer = one(COLORIZER);
 colorizer.currentConfigGroup = ["General"];
 colorizer.writeConfig("isEnabled", true);
 colorizer.writeConfig("hideWidget", true);
