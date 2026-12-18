@@ -118,10 +118,12 @@ done
 # claros no escuro) e só troca o botão do menu; sem ele, Breeze com os apps do KDE em círculos coloridos
 # e os ícones dos apps fixados reescalados para o tamanho desses círculos
 TELA="Tela-circle-${VARIANT}"
+DARK_FLAG=""; [ "$VARIANT" = dark ] && DARK_FLAG="--dark"
 if [ -f "$DATA/icons/$TELA/index.theme" ] || [ -f "/usr/share/icons/$TELA/index.theme" ] || [ -f "$HOME/.icons/$TELA/index.theme" ]; then
   rm -rf "$DATA/icons/ChromeOS"
-  python3 "$HERE/icons.py" "$DATA/icons" "$TELA"
+  python3 "$HERE/icons.py" "$DATA/icons" "$TELA" ${DARK_FLAG}
 else
+  python3 "$HERE/icons.py" --start-here "$DATA/icons/ChromeOS" ${DARK_FLAG}
   python3 "$HERE/app_icons.py" "$DATA/icons/ChromeOS" || true
 fi
 rm -f "${XDG_CACHE_HOME:-$HOME/.cache}/icon-cache.kcache"

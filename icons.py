@@ -33,8 +33,10 @@ def icon_svg(color, path):
 # Botão do menu: anel do lançador do ChromeOS, na cor do texto do esquema (segue claro e escuro).
 # Os nomes cobrem o padrão do Kickoff no Plasma e o que as distribuições usam no lugar do logo delas.
 START_HERE = ("start-here", "start-here-kde", "start-here-kde-symbolic", "start-here-symbolic")
+# anel do lançador; a cor muda com a variante, porque o painel não recolore esse ícone
+START_HERE_COLORS = {False: "#1f1f1f", True: "#e3e3e3"}
 START_HERE_SVG = """<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
-<style id="current-color-scheme">.ColorScheme-Text { color: #1f1f1f; }</style>
+<style id="current-color-scheme">.ColorScheme-Text { color: @COLOR@; }</style>
 <circle class="ColorScheme-Text" cx="12" cy="12" r="7.5" fill="none" stroke="currentColor" stroke-width="2.2"/>
 </svg>
 """
@@ -78,7 +80,7 @@ def battery_icons():
     return {**icons, **{f"{name}-symbolic": svg for name, svg in icons.items()}}
 
 
-def write(out_dir: pathlib.Path, base=None):
+def write(out_dir: pathlib.Path, base=None, dark=False):
     """Sem base: Breeze com os apps do KDE em círculos. Com base (ex.: Tela-circle-light): herda dela e
     acrescenta só o anel do menu, porque a base já desenha os apps em círculo."""
     root = out_dir / "ChromeOS"
@@ -97,14 +99,26 @@ def write(out_dir: pathlib.Path, base=None):
         for name, glyph in ICONS.items():
             color, path = GLYPHS[glyph]
             (apps / f"{name}.svg").write_text(icon_svg(color, path))
-    for name in START_HERE:
-        (apps / f"{name}.svg").write_text(START_HERE_SVG)
+    start_here(root, dark)
     status = root / "status" / "scalable"
     status.mkdir(parents=True, exist_ok=True)
     for name, svg in battery_icons().items():
         (status / f"{name}.svg").write_text(svg)
 
 
+def start_here(root: pathlib.Path, dark=False):
+    apps = root / "apps" / "scalable"
+    apps.mkdir(parents=True, exist_ok=True)
+    for name in START_HERE:
+        (apps / f"{name}.svg").write_text(START_HERE_SVG.replace("@COLOR@", START_HERE_COLORS[dark]))
+
+
 if __name__ == "__main__":
+    # uso: icons.py PASTA [BASE] [--dark]   |   icons.py --start-here PASTA_DO_TEMA [--dark]
     import sys
-    write(pathlib.Path(sys.argv[1]), sys.argv[2] if len(sys.argv) > 2 else None)
+    dark = "--dark" in sys.argv
+    args = [a for a in sys.argv[1:] if not a.startswith("--")]
+    if "--start-here" in sys.argv:
+        start_here(pathlib.Path(args[0]), dark)
+    else:
+        write(pathlib.Path(args[0]), args[1] if len(args) > 1 else None, dark)

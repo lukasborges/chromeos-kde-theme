@@ -24,6 +24,15 @@ const ordered = () => bar.widgets().sort((a, b) => a.index - b.index);
 const one = type => bar.widgets().find(w => w.type === type) || bar.addWidget(type);
 const weather = one(WEATHER);
 const kickoff = bar.widgets().find(w => w.type.indexOf("kickoff") >= 0 || w.type.indexOf("kicker") >= 0);
+// versões antigas gravavam o caminho de um launcher.svg fixo (sempre claro); agora o ícone vem do tema
+// de ícones (start-here-kde), que muda com a variante
+if (kickoff) {
+  kickoff.currentConfigGroup = ["General"];
+  if (String(kickoff.readConfig("icon", "")).indexOf("chromeos/launcher.svg") >= 0) {
+    kickoff.writeConfig("icon", "start-here-kde");
+    kickoff.reloadConfig();
+  }
+}
 const tasks = bar.widgets().find(isTasks);
 const spacers = bar.widgets().filter(w => w.type === SPACER);
 while (spacers.length < 2) spacers.push(bar.addWidget(SPACER));
