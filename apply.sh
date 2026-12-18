@@ -165,6 +165,9 @@ js, cfg = sys.argv[1:3]
 print(open(js).read().replace("@COLORIZER_SETTINGS@", open(cfg).read()))
 PY
 )"
-"$QDBUS" org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript "$SCRIPT"
+OUT="$("$QDBUS" org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript "$SCRIPT")"
+echo "$OUT"
+# espaçadores novos só se acomodam quando o painel é recarregado
+case "$OUT" in *reiniciar*) systemctl --user restart plasma-plasmashell.service ;; esac
 
 echo "Tema ChromeOS $NAME aplicado."
