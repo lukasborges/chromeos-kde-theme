@@ -65,9 +65,9 @@ O script gera os arquivos em `theme/` (via `build.py`), instala em `~/.local/sha
 - fontes Inter (interface) e JetBrains Mono (texto fixo e editor), se instaladas
 - estilo do Plasma `ChromeOS` (gerado por `plasma_style.py`): herda o Breeze; muda o gerenciador de tarefas (traço curto sob apps abertos, traço azul no app em foco), menus e popups translúcidos, dicas legíveis
 - apps GTK com Adwaita, com os botões da barra de título iguais aos do Aurorae (`gtk-titlebuttons.css`); os flatpaks ganham leitura dessa configuração
-- painel: barra única de 54 px de ponta a ponta, translúcida, com o lançador, os apps e a bandeja (só Wi-Fi e bateria) cada grupo numa pílula; relógio só com a hora; o clima, se estiver na barra, mostra só o ícone. A ordem que você arrumar na barra é mantida. Feito com o [Panel Colorizer](https://github.com/luisbocanegra/plasma-panel-colorizer) (GPL-3.0, v8.3.0 em `vendor/`, instalado só para o usuário; configuração em `colorizer.py` e `panel.js`)
+- painel: o layout não muda (widgets, ordem, altura e bandeja ficam como estão); o painel fica translúcido e cada widget ganha um fundo em pílula. Feito com o [Panel Colorizer](https://github.com/luisbocanegra/plasma-panel-colorizer) (GPL-3.0, v8.3.0 em `vendor/`, instalado só para o usuário; configuração em `colorizer.py` e `panel.js`)
 
-O painel inferior que tem a bandeja vira a barra; os outros painéis inferiores são removidos. Se não houver painel inferior com a bandeja, um novo é criado.
+Vale para o painel inferior que tem o gerenciador de tarefas (ou o primeiro painel inferior). Os outros painéis não são tocados.
 
 ## Desfazer
 

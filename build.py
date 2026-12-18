@@ -153,13 +153,6 @@ def wallpaper_svg(w, h, c):
 """
 
 
-# Anel deslocado ~4 px para a direita: o lançador fica com o mesmo espaçamento dos apps na pílula
-LAUNCHER_SVG = """<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
-<circle cx="15" cy="12" r="7" fill="none" stroke="#3b6fd8" stroke-width="2.4"/>
-</svg>
-"""
-
-
 def main():
     (OUT / "color-schemes").mkdir(parents=True, exist_ok=True)
     (OUT / "kate-themes").mkdir(parents=True, exist_ok=True)
@@ -171,8 +164,6 @@ def main():
         (OUT / "kate-themes" / f"chromeos-{variant.lower()}.theme").write_text(json.dumps(kate_theme(variant, p), indent=2))
         for w, h in [(2560, 1080), (3840, 2160), (1920, 1080)]:
             (OUT / "wallpapers" / f"chromeos-{variant.lower()}-{w}x{h}.svg").write_text(wallpaper_svg(w, h, WALLPAPER[variant]))
-    for name, pal in PALETTES.items():
-        (OUT / f"launcher-{name.lower()}.svg").write_text(LAUNCHER_SVG.replace("#3b6fd8", "#%02x%02x%02x" % tuple(int(v) for v in pal["fg"].split(","))))
     aurorae.write(OUT / "aurorae")
     plasma_style.write(OUT / "desktoptheme")
     icons.write(OUT / "icons")

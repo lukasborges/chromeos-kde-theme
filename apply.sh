@@ -49,11 +49,10 @@ for svg in "$THEME"/wallpapers/*.svg; do
   [ -f "$png" ] || inkscape "$svg" -o "$png" >/dev/null 2>&1 || magick "$svg" "$png" 2>/dev/null || true
 done
 
-mkdir -p "$DATA/plasma/desktoptheme" "$DATA/aurorae/themes" "$DATA/color-schemes" "$DATA/org.kde.syntax-highlighting/themes" "$DATA/wallpapers/ChromeOS" "$DATA/icons/chromeos"
+mkdir -p "$DATA/plasma/desktoptheme" "$DATA/aurorae/themes" "$DATA/color-schemes" "$DATA/org.kde.syntax-highlighting/themes" "$DATA/wallpapers/ChromeOS"
 cp "$THEME"/color-schemes/*.colors "$DATA/color-schemes/"
 cp "$THEME"/kate-themes/*.theme "$DATA/org.kde.syntax-highlighting/themes/"
 cp "$THEME"/wallpapers/*.png "$DATA/wallpapers/ChromeOS/"
-cp "$THEME/launcher-${NAME,,}.svg" "$DATA/icons/chromeos/launcher.svg"
 rm -rf "$DATA/icons/ChromeOS" && cp -r "$THEME/icons/ChromeOS" "$DATA/icons/"
 cp -r "$THEME"/aurorae/* "$DATA/aurorae/themes/"
 rm -rf "$DATA/plasma/desktoptheme/ChromeOS" && cp -r "$THEME/desktoptheme/ChromeOS" "$DATA/plasma/desktoptheme/"
@@ -153,28 +152,19 @@ for svc in $("$QDBUS" | grep -o 'org.kde.kate-[0-9]*'); do
   done
 done
 
-# Painel: barra única de ponta a ponta com pílulas dentro (Panel Colorizer)
+# Painel: o layout fica como está; o Panel Colorizer põe cada widget numa pílula
 COLORIZER_PKG="$HERE/vendor/plasmoid-panel-colorizer-v8.3.0.plasmoid"
 if [ ! -d "$DATA/plasma/plasmoids/luisbocanegra.panel.colorizer" ] && [ -f "$COLORIZER_PKG" ]; then
   kpackagetool6 -t Plasma/Applet -i "$COLORIZER_PKG"
 fi
 python3 -c "import sys; sys.path.insert(0, '$HERE'); import colorizer, pathlib; sys.exit(0 if colorizer.write(pathlib.Path('$THEME/colorizer.json')) else 1)" \
   || { echo "Panel Colorizer não instalado: rode com vendor/plasmoid-panel-colorizer-*.plasmoid" >&2; exit 1; }
-SCRIPT="$(python3 - "$HERE/panel.js" "$THEME/colorizer.json" "$DATA/icons/chromeos/launcher.svg" <<'PY'
+SCRIPT="$(python3 - "$HERE/panel.js" "$THEME/colorizer.json" <<'PY'
 import sys
-js, cfg, icon = sys.argv[1:4]
-print(open(js).read().replace("@COLORIZER_SETTINGS@", open(cfg).read()).replace("@LAUNCHER@", icon))
+js, cfg = sys.argv[1:3]
+print(open(js).read().replace("@COLORIZER_SETTINGS@", open(cfg).read()))
 PY
 )"
-OUT="$("$QDBUS" org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript "$SCRIPT")"
-echo "$OUT"
-PANEL_ID="$(echo "$OUT" | sed -n 's/.*painel=\([0-9]*\).*/\1/p')"
-ORDER="$(echo "$OUT" | sed -n 's/.*ordem=\([0-9;]*\).*/\1/p')"
-
-# A ordem só vale gravada com o plasmashell parado (ele regrava a dele ao sair)
-systemctl --user stop plasma-plasmashell.service
-sleep 1
-kwriteconfig6 --file plasma-org.kde.plasma.desktop-appletsrc --group Containments --group "$PANEL_ID" --group General --key AppletOrder "$ORDER"
-systemctl --user start plasma-plasmashell.service
+"$QDBUS" org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript "$SCRIPT"
 
 echo "Tema ChromeOS $NAME aplicado."
