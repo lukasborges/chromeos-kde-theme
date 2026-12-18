@@ -45,7 +45,7 @@ START_HERE_SVG = """<svg xmlns="http://www.w3.org/2000/svg" width="24" height="2
 BATTERY_LEVELS = [f"{n:03d}" for n in range(0, 101, 10)]
 BATTERY_PROFILES = ("", "-profile-performance", "-profile-balanced", "-profile-powersave")
 BATTERY_LOW = ("000", "010")
-BATTERY_BOLT = "M11.9 7.5 8.9 11.5h2.2l-1 3.6 3-4h-2.2z"
+BATTERY_BOLT = "M10.9 8.4 8.5 11.4h2l-.7 2.4 2.4-3.1h-2z"
 
 
 def battery_svg(charging=False, low=False):
@@ -54,8 +54,8 @@ def battery_svg(charging=False, low=False):
     return f"""<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 22 22">
 <style id="current-color-scheme">.ColorScheme-Text {{ color: #1f1f1f; }} .ColorScheme-NegativeText {{ color: #d93025; }}</style>
 <g class="{color_class}">
-<rect x="7" y="5.5" width="8" height="11.5" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/>
-<rect x="9" y="3.5" width="4" height="1.5" rx=".6" fill="currentColor"/>
+<rect x="4.25" y="7.25" width="12" height="7.5" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/>
+<rect x="17" y="9.25" width="1.5" height="3.5" rx=".6" fill="currentColor"/>
 </g>{bolt}
 </svg>
 """

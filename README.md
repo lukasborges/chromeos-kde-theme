@@ -60,7 +60,7 @@ O script gera os arquivos em `theme/` (via `build.py`), instala em `~/.local/sha
 - decoração Aurorae `ChromeOS Light/Dark` (gerada por `aurorae.py`): barra de 32 px com o ícone do app à esquerda, cantos superiores arredondados, sombra leve, botões redondos à direita
 - tema de ícones `ChromeOS` (gerado por `icons.py`): com o [Tela circle](https://github.com/vinceliuice/Tela-circle-icon-theme) instalado, herda dele (`Tela-circle-light` no claro, `Tela-circle-dark` no escuro) e só troca o botão do menu pelo anel do ChromeOS (`start-here`, na cor do texto do esquema), no lugar do logo da distribuição. Sem o Tela circle, herda o Breeze, troca Dolphin, Kate, Konsole, Configurações e Discover por círculos coloridos e usa o mesmo anel
 - sem o Tela circle, os ícones dos outros apps fixados no painel (Chrome, Bitwarden, Zed…) são recortados e reescalados por `app_icons.py` na hora de aplicar, para ficarem do tamanho dos círculos; ícone dado por caminho absoluto no `.desktop` (AppImages) não entra. Apps fixados depois só entram quando o `apply.sh` roda de novo.
-- bateria da bandeja só em contorno, com o traço dos ícones de volume e rede: raio quando carrega, contorno vermelho quando está no fim (também em `icons.py`)
+- bateria da bandeja deitada, só em contorno, com o traço dos ícones de volume e rede: raio quando carrega, contorno vermelho quando está no fim (também em `icons.py`)
 - Dolphin em lista com colunas, ícones de 32 px e sem setas de expandir
 - tema de editor `ChromeOS Light/Dark` para Kate e KWrite; Kate sem barra de menu nem barra de ferramentas (`kate_ui.py`), fica só o botão ☰
 - fontes Inter (interface) e JetBrains Mono (texto fixo e editor), se instaladas
