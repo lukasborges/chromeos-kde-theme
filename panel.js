@@ -80,6 +80,8 @@ colorizer.writeConfig("hideWidget", true);
 colorizer.writeConfig("enableDBusService", false);
 colorizer.writeConfig("globalSettings", JSON.stringify(COLORIZER_SETTINGS.globalSettings));
 colorizer.writeConfig("presetAutoloading", JSON.stringify(COLORIZER_SETTINGS.presetAutoloading));
+// versões antigas ligavam as "ilhas", que juntam os widgets entre espaçadores numa pílula só
+colorizer.writeConfig("islandsEnabled", false);
 // versões antigas davam ao lançador e ao relógio uma pílula própria (6% da cor do texto), que no escuro
 // fica mais clara que as outras; tira essas sobras e mantém o que o usuário tiver criado
 const OLD_OVERRIDES = ["Lançador", "Relógio"];
