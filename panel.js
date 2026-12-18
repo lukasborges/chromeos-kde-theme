@@ -35,6 +35,15 @@ if (tasks) {
   }
 }
 
+// Relógio só com a hora, na fonte do sistema em tamanho fixo (a automática estica até a altura do painel)
+for (const clock of bar.widgets().filter(w => w.type === "org.kde.plasma.digitalclock")) {
+  clock.currentConfigGroup = ["Appearance"];
+  clock.writeConfig("showDate", false);
+  clock.writeConfig("autoFontAndSize", false);
+  clock.writeConfig("fontSize", 12);
+  clock.writeConfig("fontWeight", 500);
+}
+
 const colorizer = bar.widgets().find(w => w.type === COLORIZER) || bar.addWidget(COLORIZER);
 colorizer.currentConfigGroup = ["General"];
 colorizer.writeConfig("isEnabled", true);
