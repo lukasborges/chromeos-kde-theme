@@ -40,6 +40,44 @@ START_HERE_SVG = """<svg xmlns="http://www.w3.org/2000/svg" width="24" height="2
 """
 
 
+# Bateria da bandeja só em contorno, com o mesmo traço dos ícones de volume e rede; o nível não é
+# desenhado, só o raio quando carrega e o contorno vermelho quando está no fim
+BATTERY_LEVELS = [f"{n:03d}" for n in range(0, 101, 10)]
+BATTERY_PROFILES = ("", "-profile-performance", "-profile-balanced", "-profile-powersave")
+BATTERY_LOW = ("000", "010")
+BATTERY_BOLT = "M11.9 7.6 8.9 11.6h2.2l-1 3.6 3-4h-2.2z"
+
+
+def battery_svg(charging=False, low=False):
+    color_class = "ColorScheme-NegativeText" if low else "ColorScheme-Text"
+    bolt = f'<path class="ColorScheme-Text" fill="currentColor" d="{BATTERY_BOLT}"/>' if charging else ""
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 22 22">
+<style id="current-color-scheme">.ColorScheme-Text {{ color: #1f1f1f; }} .ColorScheme-NegativeText {{ color: #d93025; }}</style>
+<g class="{color_class}">
+<rect x="6.75" y="5.25" width="8.5" height="12.5" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/>
+<rect x="9" y="3.25" width="4" height="1.5" rx=".6" fill="currentColor"/>
+</g>{bolt}
+</svg>
+"""
+
+
+def battery_icons():
+    icons = {"battery-missing": battery_svg(), "battery-100-charged": battery_svg(charging=True),
+             "battery-full-charged": battery_svg(charging=True)}
+    # nomes antigos, por faixa, que o widget ainda usa quando não acha bateria no sistema
+    for word in ("full", "good", "medium", "low", "caution", "empty"):
+        icons[f"battery-{word}"] = battery_svg(low=word in ("caution", "empty"))
+        icons[f"battery-{word}-charging"] = battery_svg(charging=True)
+    icons["battery-charged"] = battery_svg(charging=True)
+    for profile in BATTERY_PROFILES[1:]:
+        icons[f"battery{profile}"] = battery_svg(charging=True)
+    for level in BATTERY_LEVELS:
+        for profile in BATTERY_PROFILES:
+            icons[f"battery-{level}{profile}"] = battery_svg(low=level in BATTERY_LOW)
+            icons[f"battery-{level}-charging{profile}"] = battery_svg(charging=True)
+    return {**icons, **{f"{name}-symbolic": svg for name, svg in icons.items()}}
+
+
 def write(out_dir: pathlib.Path, base=None):
     """Sem base: Breeze com os apps do KDE em círculos. Com base (ex.: Tela-circle-light): herda dela e
     acrescenta só o anel do menu, porque a base já desenha os apps em círculo."""
@@ -51,7 +89,8 @@ def write(out_dir: pathlib.Path, base=None):
     (root / "index.theme").write_text(
         f"[Icon Theme]\nName=ChromeOS\nComment={comment}\n"
         f"Inherits={inherits}\nFollowsColorScheme=true\n"
-        f"Directories=apps/scalable,{','.join(f'apps/{n}' for n in APP_SIZES)}\n\n"
+        f"Directories=apps/scalable,status/scalable,{','.join(f'apps/{n}' for n in APP_SIZES)}\n\n"
+        "[status/scalable]\nSize=22\nMinSize=16\nMaxSize=512\nType=Scalable\nContext=Status\n\n"
         "[apps/scalable]\nSize=48\nMinSize=16\nMaxSize=512\nType=Scalable\nContext=Applications\n"
         + "".join(f"\n[apps/{n}]\nSize={n}\nType=Fixed\nContext=Applications\n" for n in APP_SIZES))
     if not base:
@@ -60,6 +99,10 @@ def write(out_dir: pathlib.Path, base=None):
             (apps / f"{name}.svg").write_text(icon_svg(color, path))
     for name in START_HERE:
         (apps / f"{name}.svg").write_text(START_HERE_SVG)
+    status = root / "status" / "scalable"
+    status.mkdir(parents=True, exist_ok=True)
+    for name, svg in battery_icons().items():
+        (status / f"{name}.svg").write_text(svg)
 
 
 if __name__ == "__main__":
