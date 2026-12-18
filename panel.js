@@ -12,17 +12,23 @@ if (!bar) throw new Error("nenhum painel inferior");
 // Apps no centro: gerenciador de tarefas do tamanho dos ícones, com um espaçador flexível de cada lado
 const SPACER = "org.kde.plasma.panelspacer";
 const ordered = () => bar.widgets().sort((a, b) => a.index - b.index);
-const tasks = ordered().find(w => w.type.indexOf("taskmanager") >= 0 || w.type.indexOf("icontasks") >= 0);
 let relayout = false;
+
+// Sem o separador que o painel padrão põe antes da bandeja
+for (const w of bar.widgets()) {
+  if (w.type === "org.kde.plasma.marginsseparator") { w.remove(); relayout = true; }
+}
+
+const tasks = ordered().find(w => w.type.indexOf("taskmanager") >= 0 || w.type.indexOf("icontasks") >= 0);
 if (tasks) {
   tasks.currentConfigGroup = ["General"];
   tasks.writeConfig("fill", false);
-  const at = i => ordered()[i];
-  if (!at(tasks.index - 1) || at(tasks.index - 1).type !== SPACER) {
+  const neighbour = step => { const o = ordered(); return o[o.findIndex(w => w.id === tasks.id) + step]; };
+  if (!neighbour(-1) || neighbour(-1).type !== SPACER) {
     bar.addWidget(SPACER).index = tasks.index;
     relayout = true;
   }
-  if (!at(tasks.index + 1) || at(tasks.index + 1).type !== SPACER) {
+  if (!neighbour(1) || neighbour(1).type !== SPACER) {
     bar.addWidget(SPACER).index = tasks.index + 1;
     relayout = true;
   }
