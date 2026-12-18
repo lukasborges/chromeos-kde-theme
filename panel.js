@@ -14,9 +14,10 @@ const SPACER = "org.kde.plasma.panelspacer";
 const ordered = () => bar.widgets().sort((a, b) => a.index - b.index);
 let relayout = false;
 
-// Sem o separador que o painel padrão põe antes da bandeja
+// Sem o seletor de áreas de trabalho virtuais nem o separador que o painel padrão põe antes da bandeja
+const REMOVE = ["org.kde.plasma.pager", "org.kde.plasma.marginsseparator"];
 for (const w of bar.widgets()) {
-  if (w.type === "org.kde.plasma.marginsseparator") { w.remove(); relayout = true; }
+  if (REMOVE.indexOf(w.type) >= 0) { w.remove(); relayout = true; }
 }
 
 const tasks = ordered().find(w => w.type.indexOf("taskmanager") >= 0 || w.type.indexOf("icontasks") >= 0);
