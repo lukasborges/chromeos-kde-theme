@@ -8,11 +8,14 @@ import json
 import pathlib
 
 PRESET = pathlib.Path.home() / ".local/share/plasma/plasmoids/luisbocanegra.panel.colorizer/contents/ui/presets/Default/settings.json"
+USER_PRESETS = pathlib.Path.home() / ".config/panel-colorizer/presets"
+FLOATING_PRESET = USER_PRESETS / "ChromeOS flutuante"
+DOCKED_PRESET = USER_PRESETS / "ChromeOS encostado"
 PILL_RADIUS = 999  # o Colorizer limita à metade da altura: pílula completa
 PANEL_RADIUS = 16
 
 
-def settings():
+def settings(panel_radius):
     g = copy.deepcopy(json.loads(PRESET.read_text())["globalSettings"])
 
     panel = g["panel"]["normal"]
@@ -20,7 +23,7 @@ def settings():
     panel["blurBehind"] = True
     panel["backgroundColor"].update(enabled=True, sourceType=1, systemColor="backgroundColor",
                                     systemColorSet="Window", alpha=0.6)
-    panel["radius"] = {"enabled": True, "corner": {k: PANEL_RADIUS for k in ("topLeft", "topRight", "bottomRight", "bottomLeft")}}
+    panel["radius"] = {"enabled": True, "corner": {k: panel_radius for k in ("topLeft", "topRight", "bottomRight", "bottomLeft")}}
     g["nativePanel"]["background"].update(enabled=True, opacity=0, shadow=False)
 
     pill = g["widgets"]["normal"]
@@ -33,7 +36,15 @@ def settings():
 
 
 def write(out: pathlib.Path):
+    """Grava um preset para o painel flutuante (cantos arredondados) e outro para o encostado
+    na borda (cantos retos); o Colorizer troca entre eles sozinho quando o painel flutua ou não."""
     if not PRESET.exists():
         return False
-    out.write_text(json.dumps(settings(), separators=(",", ":")))
+    for directory, radius in ((FLOATING_PRESET, PANEL_RADIUS), (DOCKED_PRESET, 0)):
+        directory.mkdir(parents=True, exist_ok=True)
+        (directory / "settings.json").write_text(json.dumps({"globalSettings": settings(radius)}, separators=(",", ":")))
+    out.write_text(json.dumps({
+        "globalSettings": settings(PANEL_RADIUS),
+        "presetAutoloading": {"enabled": True, "floating": str(FLOATING_PRESET), "normal": str(DOCKED_PRESET)},
+    }, separators=(",", ":")))
     return True

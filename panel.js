@@ -69,6 +69,7 @@ colorizer.currentConfigGroup = ["General"];
 colorizer.writeConfig("isEnabled", true);
 colorizer.writeConfig("hideWidget", true);
 colorizer.writeConfig("enableDBusService", false);
-colorizer.writeConfig("globalSettings", JSON.stringify(COLORIZER_SETTINGS));
+colorizer.writeConfig("globalSettings", JSON.stringify(COLORIZER_SETTINGS.globalSettings));
+colorizer.writeConfig("presetAutoloading", JSON.stringify(COLORIZER_SETTINGS.presetAutoloading));
 
 print("painel=" + bar.id + (relayout ? " reiniciar" : ""));
