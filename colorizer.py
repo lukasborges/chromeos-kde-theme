@@ -9,6 +9,7 @@ import pathlib
 
 PRESET = pathlib.Path.home() / ".local/share/plasma/plasmoids/luisbocanegra.panel.colorizer/contents/ui/presets/Default/settings.json"
 PILL_RADIUS = 999  # o Colorizer limita à metade da altura: pílula completa
+PANEL_RADIUS = 16
 
 
 def settings():
@@ -19,6 +20,7 @@ def settings():
     panel["blurBehind"] = True
     panel["backgroundColor"].update(enabled=True, sourceType=1, systemColor="backgroundColor",
                                     systemColorSet="Window", alpha=0.6)
+    panel["radius"] = {"enabled": True, "corner": {k: PANEL_RADIUS for k in ("topLeft", "topRight", "bottomRight", "bottomLeft")}}
     g["nativePanel"]["background"].update(enabled=True, opacity=0, shadow=False)
 
     pill = g["widgets"]["normal"]
