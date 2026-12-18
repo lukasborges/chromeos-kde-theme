@@ -40,18 +40,28 @@ START_HERE_SVG = """<svg xmlns="http://www.w3.org/2000/svg" width="24" height="2
 """
 
 
-def write(out_dir: pathlib.Path):
+def write(out_dir: pathlib.Path, base=None):
+    """Sem base: Breeze com os apps do KDE em círculos. Com base (ex.: Tela-circle-light): herda dela e
+    acrescenta só o anel do menu, porque a base já desenha os apps em círculo."""
     root = out_dir / "ChromeOS"
     apps = root / "apps" / "scalable"
     apps.mkdir(parents=True, exist_ok=True)
+    inherits = f"{base},breeze,hicolor" if base else "breeze,hicolor"
+    comment = f"{base} com o botão do menu do ChromeOS" if base else "Breeze com apps do KDE em círculos coloridos"
     (root / "index.theme").write_text(
-        "[Icon Theme]\nName=ChromeOS\nComment=Breeze com apps do KDE em círculos coloridos\n"
-        "Inherits=breeze,hicolor\nFollowsColorScheme=true\n"
+        f"[Icon Theme]\nName=ChromeOS\nComment={comment}\n"
+        f"Inherits={inherits}\nFollowsColorScheme=true\n"
         f"Directories=apps/scalable,{','.join(f'apps/{n}' for n in APP_SIZES)}\n\n"
         "[apps/scalable]\nSize=48\nMinSize=16\nMaxSize=512\nType=Scalable\nContext=Applications\n"
         + "".join(f"\n[apps/{n}]\nSize={n}\nType=Fixed\nContext=Applications\n" for n in APP_SIZES))
-    for name, glyph in ICONS.items():
-        color, path = GLYPHS[glyph]
-        (apps / f"{name}.svg").write_text(icon_svg(color, path))
+    if not base:
+        for name, glyph in ICONS.items():
+            color, path = GLYPHS[glyph]
+            (apps / f"{name}.svg").write_text(icon_svg(color, path))
     for name in START_HERE:
         (apps / f"{name}.svg").write_text(START_HERE_SVG)
+
+
+if __name__ == "__main__":
+    import sys
+    write(pathlib.Path(sys.argv[1]), sys.argv[2] if len(sys.argv) > 2 else None)

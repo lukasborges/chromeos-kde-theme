@@ -36,7 +36,7 @@ Não precisa de sudo: tudo vai para `~/.config` e `~/.local/share` do usuário. 
 
 Obrigatório: KDE Plasma 6 com as ferramentas de linha de comando dele e Python 3. O `apply.sh` confere e diz o que falta.
 
-Recomendado: fontes Inter e JetBrains Mono, Pillow e ImageMagick (para igualar o tamanho dos ícones dos apps fixados no painel) e Kate.
+Recomendado: o tema de ícones [Tela circle](https://github.com/vinceliuice/Tela-circle-icon-theme), fontes Inter e JetBrains Mono, e Kate. Sem o Tela circle, Pillow e ImageMagick servem para igualar o tamanho dos ícones dos apps fixados no painel.
 
 | Distribuição | Comando |
 |---|---|
@@ -58,8 +58,8 @@ O script gera os arquivos em `theme/` (via `build.py`), instala em `~/.local/sha
 - esquemas de cores `ChromeOS Light` / `ChromeOS Dark` (titlebar e toolbar em azul-claro unificados)
 - wallpaper no tamanho da tela principal (1920x1080, 2560x1080 ou 3840x2160; outra resolução usa o de 3840x2160)
 - decoração Aurorae `ChromeOS Light/Dark` (gerada por `aurorae.py`): barra de 32 px com o ícone do app à esquerda, cantos superiores arredondados, sombra leve, botões redondos à direita
-- tema de ícones `ChromeOS` (gerado por `icons.py`): herda o Breeze e troca Dolphin, Kate, Konsole, Configurações e Discover por círculos coloridos; o botão do menu vira o anel do ChromeOS (`start-here`, na cor do texto do esquema), no lugar do logo da distribuição
-- ícones dos outros apps fixados no painel (Chrome, Bitwarden, Zed…) recortados e reescalados por `app_icons.py` na hora de aplicar, para ficarem do tamanho dos círculos; ícone dado por caminho absoluto no `.desktop` (AppImages) não entra. Apps fixados depois só entram quando o `apply.sh` roda de novo.
+- tema de ícones `ChromeOS` (gerado por `icons.py`): com o [Tela circle](https://github.com/vinceliuice/Tela-circle-icon-theme) instalado, herda dele (`Tela-circle-light` no claro, `Tela-circle-dark` no escuro) e só troca o botão do menu pelo anel do ChromeOS (`start-here`, na cor do texto do esquema), no lugar do logo da distribuição. Sem o Tela circle, herda o Breeze, troca Dolphin, Kate, Konsole, Configurações e Discover por círculos coloridos e usa o mesmo anel
+- sem o Tela circle, os ícones dos outros apps fixados no painel (Chrome, Bitwarden, Zed…) são recortados e reescalados por `app_icons.py` na hora de aplicar, para ficarem do tamanho dos círculos; ícone dado por caminho absoluto no `.desktop` (AppImages) não entra. Apps fixados depois só entram quando o `apply.sh` roda de novo.
 - Dolphin em lista com colunas, ícones de 32 px e sem setas de expandir
 - tema de editor `ChromeOS Light/Dark` para Kate e KWrite; Kate sem barra de menu nem barra de ferramentas (`kate_ui.py`), fica só o botão ☰
 - fontes Inter (interface) e JetBrains Mono (texto fixo e editor), se instaladas

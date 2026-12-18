@@ -114,9 +114,16 @@ for rc in katerc kwriterc; do
   [ -n "$MONO" ] && kwriteconfig6 --file "$rc" --group "KTextEditor Renderer" --key "Text Font" "$MONO"
 done
 
-# Ícones: Breeze (traço fino, pastas azuis) com os apps do KDE em círculos coloridos
-# Ícones dos apps fixados no painel com o mesmo tamanho visual dos círculos do tema
-python3 "$HERE/app_icons.py" "$DATA/icons/ChromeOS" || true
+# Ícones: com o Tela circle instalado, herda dele (variante com ícones de bandeja escuros no claro e
+# claros no escuro) e só troca o botão do menu; sem ele, Breeze com os apps do KDE em círculos coloridos
+# e os ícones dos apps fixados reescalados para o tamanho desses círculos
+TELA="Tela-circle-${VARIANT}"
+if [ -f "$DATA/icons/$TELA/index.theme" ] || [ -f "/usr/share/icons/$TELA/index.theme" ] || [ -f "$HOME/.icons/$TELA/index.theme" ]; then
+  rm -rf "$DATA/icons/ChromeOS"
+  python3 "$HERE/icons.py" "$DATA/icons" "$TELA"
+else
+  python3 "$HERE/app_icons.py" "$DATA/icons/ChromeOS" || true
+fi
 rm -f "${XDG_CACHE_HOME:-$HOME/.cache}/icon-cache.kcache"
 "$CHANGEICONS" ChromeOS >/dev/null 2>&1 || true
 
