@@ -30,6 +30,15 @@ def icon_svg(color, path):
 </svg>
 """
 
+# Botão do menu: anel do lançador do ChromeOS, na cor do texto do esquema (segue claro e escuro).
+# Os nomes cobrem o padrão do Kickoff no Plasma e o que as distribuições usam no lugar do logo delas.
+START_HERE = ("start-here", "start-here-kde", "start-here-kde-symbolic", "start-here-symbolic")
+START_HERE_SVG = """<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
+<style id="current-color-scheme">.ColorScheme-Text { color: #1f1f1f; }</style>
+<circle class="ColorScheme-Text" cx="12" cy="12" r="7.5" fill="none" stroke="currentColor" stroke-width="2.2"/>
+</svg>
+"""
+
 
 def write(out_dir: pathlib.Path):
     root = out_dir / "ChromeOS"
@@ -44,3 +53,5 @@ def write(out_dir: pathlib.Path):
     for name, glyph in ICONS.items():
         color, path = GLYPHS[glyph]
         (apps / f"{name}.svg").write_text(icon_svg(color, path))
+    for name in START_HERE:
+        (apps / f"{name}.svg").write_text(START_HERE_SVG)
