@@ -159,6 +159,9 @@ for svc in $("$QDBUS" | grep -o 'org.kde.kate-[0-9]*'); do
   done
 done
 
+# Nomes dos ícones da área de trabalho sem sombra, na cor do texto do esquema
+DESKTOP_LABELS="$(python3 "$HERE/desktop_labels.py" "$DATA")"
+
 # Painel: o layout fica como está; o Panel Colorizer põe cada widget numa pílula
 COLORIZER_PKG="$HERE/vendor/plasmoid-panel-colorizer-v8.3.0.plasmoid"
 if [ ! -d "$DATA/plasma/plasmoids/luisbocanegra.panel.colorizer" ] && [ -f "$COLORIZER_PKG" ]; then
@@ -182,6 +185,7 @@ PY
 OUT="$("$QDBUS" org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript "$SCRIPT")"
 echo "$OUT"
 # espaçadores novos só se acomodam quando o painel é recarregado
-case "$OUT" in *reiniciar*) systemctl --user restart plasma-plasmashell.service ;; esac
+# o componente da área de trabalho também só é relido quando o plasmashell reinicia
+case "$OUT$DESKTOP_LABELS" in *reiniciar*|*mudou*) systemctl --user restart plasma-plasmashell.service ;; esac
 
 echo "Tema ChromeOS $NAME aplicado."

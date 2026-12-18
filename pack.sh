@@ -8,6 +8,6 @@ NAME=chromeos-kde-theme
 mkdir -p "$HERE/dist"
 tar -C "$HERE" --transform "s#^#$NAME/#" -czf "$HERE/dist/$NAME.tar.gz" \
   README.md apply.sh restore.sh pack.sh panel.js gtk-titlebuttons.css \
-  build.py aurorae.py icons.py app_icons.py plasma_style.py colorizer.py kate_ui.py \
+  build.py aurorae.py icons.py app_icons.py plasma_style.py colorizer.py desktop_labels.py kate_ui.py \
   vendor theme/wallpapers/*.png
 echo "$HERE/dist/$NAME.tar.gz"

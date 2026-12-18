@@ -18,6 +18,7 @@ for f in breezerc katerc kwriterc; do [ -e "$B/$f" ] || rm -f "$HOME/.config/$f"
 rm -f "$HOME/.local/share/kxmlgui5/kate/kateui.rc"
 rm -rf "$HOME/.local/share/icons/ChromeOS"  # gerado a cada aplicação
 kpackagetool6 -t Plasma/Applet -r luisbocanegra.panel.colorizer >/dev/null 2>&1 || true
+python3 "$HERE/desktop_labels.py" --remove "${XDG_DATA_HOME:-$HOME/.local/share}"
 rm -rf "$HOME/.config/panel-colorizer/presets/ChromeOS flutuante" "$HOME/.config/panel-colorizer/presets/ChromeOS encostado"
 STATE="${XDG_STATE_HOME:-$HOME/.local/state}"
 kwriteconfig6 --file "$STATE/katestaterc" --group MainWindow --key MenuBar --delete
